@@ -1,20 +1,170 @@
 # Hyper-V Director Travel Fix
 
-This package fixes repeated password prompts during trusted travel between
-Overmap and Hagga Basin in Funcom's official Hyper-V self-hosting VM.
+This package fixes repeated password prompts during travel between Overmap and
+Hagga Basin in Funcom's official Dune: Awakening Hyper-V self-hosting server.
 
-This is an unofficial, temporary community compatibility fix. It is not
-affiliated with or endorsed by Funcom.
+This is an unofficial, temporary community compatibility fix for the affected
+Funcom Director image `2048594-0-shipping`. It is not affiliated with or
+endorsed by Funcom.
 
-It is intentionally limited to the affected Funcom Director image:
-`2048594-0-shipping`.
+> **Important:** Run the Linux commands below inside the Hyper-V game-server
+> VM. Do not run them in Windows Command Prompt or PowerShell.
 
-## Requirements
+## Before You Start
 
-- Funcom's official Dune: Awakening Hyper-V self-hosting VM
-- An installed battlegroup using Director image `2048594-0-shipping`
-- Authorized access to Funcom's official container registry and images
-- Internet access for the temporary .NET SDK build container
+- The installer will safely stop and restart a running battlegroup.
+- Connected players will be disconnected during that restart.
+- Player data, world data, saves, and server settings are not changed.
+- The first installation can take several minutes while the patch is built.
+
+## Step 1: Open the Game-Server VM Shell
+
+Use either method below. Option A is usually easiest.
+
+### Option A: Use `battlegroup.bat`
+
+1. Sign in to the Windows computer running Funcom's official Hyper-V server.
+2. Open the folder containing `battlegroup.bat`.
+3. Run `battlegroup.bat`.
+4. Select option **15 - shell-vm**.
+5. Wait until a Linux prompt appears, similar to:
+
+```text
+duneawakening:~$
+```
+
+You are now inside the Alpine Linux game-server VM. Continue with Step 2.
+
+### Option B: Connect with SSH
+
+If SSH access is enabled, open a terminal on another computer and run:
+
+```bash
+ssh <vm-username>@<vm-ip-address>
+```
+
+For example:
+
+```bash
+ssh dune@192.168.1.100
+```
+
+Replace the example username and IP address with the details for your VM. Enter
+the VM password when asked. The password will not appear while you type it.
+
+## Step 2: Download the Patch
+
+Copy and run these commands inside the Alpine Linux VM:
+
+```bash
+cd ~
+wget -O hyperv-director-travel-fix.tar.gz https://github.com/Red-Blink/dune-awakening-hyperv-director-travel-fix/archive/refs/heads/main.tar.gz
+tar -xzf hyperv-director-travel-fix.tar.gz
+cd dune-awakening-hyperv-director-travel-fix-main
+chmod +x install.sh
+```
+
+This downloads only the patch source and installer from GitHub. It does not
+download or redistribute Funcom game files.
+
+If Alpine reports that `wget` is not installed, run this once and then repeat
+the download command:
+
+```bash
+sudo apk add wget
+```
+
+## Step 3: Install the Patch
+
+Run:
+
+```bash
+./install.sh install
+```
+
+Enter the VM password if `sudo` asks for it. Nothing will appear while the
+password is being typed; this is normal.
+
+The installer will:
+
+1. Confirm that the server uses the affected Funcom Director version.
+2. Stop the battlegroup if it is running.
+3. Build a separate compatibility image locally on the VM.
+4. Apply the compatibility image.
+5. Restart the battlegroup if it was running before installation.
+
+Do not close the shell while this is running. A successful installation ends
+with messages similar to:
+
+```text
+Director travel fix installed successfully.
+Starting the battlegroup with the patched Director...
+Battlegroup restart requested successfully.
+```
+
+The game maps can take several additional minutes to become ready after the
+battlegroup restart.
+
+## Step 4: Check the Installation
+
+From the patch directory, run:
+
+```bash
+./install.sh status
+```
+
+Look for:
+
+```text
+Travel fix: Installed
+Shared travel authentication: Configured
+```
+
+If you entered through option **15 - shell-vm**, run `exit` when finished to
+leave the VM shell and return to Windows:
+
+```bash
+exit
+```
+
+## Remove the Patch
+
+Open the VM shell again using Step 1, then run:
+
+```bash
+battlegroup stop
+cd ~/dune-awakening-hyperv-director-travel-fix-main
+./install.sh remove
+battlegroup start
+```
+
+Wait for `battlegroup stop` to finish before running the removal command.
+Removal restores Funcom's original Director image and deletes the locally
+generated compatibility image and patch authentication secret. Player and
+world data are not changed.
+
+## Common Problems
+
+### `Permission denied` when running the installer
+
+Run:
+
+```bash
+chmod +x install.sh
+./install.sh install
+```
+
+### The installer says the Director version is unsupported
+
+Do not force the installation. This patch supports only
+`2048594-0-shipping`. A different version may already contain Funcom's fix or
+may require a separately reviewed patch.
+
+### The battlegroup is taking time to start
+
+Hagga Basin can take several minutes to load, especially on a VM with limited
+memory or CPU resources. The patch is installed once the installer reports
+success, even while the maps are still initializing.
 
 ## Safety and Scope
 
@@ -31,7 +181,7 @@ The patch is deliberately narrow:
   server settings, passwords, or Funcom account credentials.
 - It refuses to run against any Director version other than
   `2048594-0-shipping`.
-- It preserves the original Director image for immediate restoration with
+- It preserves the original Director image for restoration with
   `./install.sh remove`.
 - A newer official Funcom Director image is not patched automatically.
 
@@ -39,6 +189,8 @@ The complete patch logic is included as readable source in this repository so
 server owners can review exactly what changes before installation. This is an
 optional community workaround for a specific affected version, not a modified
 Funcom image distribution or a replacement for an official Funcom update.
+
+## How It Works
 
 The installer:
 
@@ -49,50 +201,14 @@ The installer:
   behavior.
 - Preserves the official Director's existing authentication configuration and
   shares it with the game maps. This keeps existing 90-day login tokens valid
-  while fixing password-protected map travel. The values are stored privately
-  on the VM, reused on reinstall, and never printed.
-- Supplies the exact legacy authentication variable names expected by the
-  affected Funcom Director build.
+  while fixing password-protected map travel.
+- Supplies the legacy authentication variable names expected by the affected
+  Funcom Director build.
 - Preserves valid completion handling when the game routes a player through
   Overmap before sending them to the requested map.
-- Preserves existing login tokens during first installation instead of
-  rotating the authentication configuration beneath connected players.
 - Refuses to patch another Director version.
-- Automatically stops and restarts a running battlegroup. A battlegroup that
-  was already stopped remains stopped.
-- Uses a compatible image name that Funcom's normal update command replaces
-  automatically when a newer official release is installed.
-
-## Install
-
-Copy this directory to the official VM, then run:
-
-```bash
-chmod +x install.sh
-./install.sh install
-```
-
-The first installation downloads a temporary public .NET SDK container used
-to build the patch. It does not install development tools on the VM itself.
-Installing while the battlegroup is running causes a controlled restart.
-
-## Check Status
-
-```bash
-./install.sh status
-```
-
-## Remove
-
-Stop the battlegroup, then run:
-
-```bash
-./install.sh remove
-```
-
-Removal restores the original official image and deletes the locally generated
-compatibility image and package-owned authentication secret. Player and world
-data are not changed.
+- Uses a compatible image name that Funcom's normal update process replaces
+  when a newer official release is installed.
 
 ## Distribution
 
