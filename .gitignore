@@ -1,0 +1,11 @@
+bin/
+obj/
+*.user
+*.suo
+*.dll
+*.exe
+*.tar
+*.tar.gz
+*.zip
+*.log
+.DS_Store
