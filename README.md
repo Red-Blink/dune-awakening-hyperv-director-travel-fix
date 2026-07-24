@@ -7,6 +7,10 @@ This is an unofficial, temporary community compatibility fix for the affected
 Funcom Director image `2048594-0-shipping`. It is not affiliated with or
 endorsed by Funcom.
 
+This fix was developed and tested by
+[RedBlink](https://github.com/Red-Blink), creator and maintainer of the
+[Dune: Awakening Docker self-hosting project](https://github.com/Red-Blink/dune-awakening-selfhost-docker).
+
 > **Important:** Run the Linux commands below inside the Hyper-V game-server
 > VM. Do not run them in Windows Command Prompt or PowerShell.
 
@@ -126,6 +130,35 @@ leave the VM shell and return to Windows:
 ```bash
 exit
 ```
+
+## Prefer a Docker Server with Admin Tools?
+
+You can continue using Funcom's official Hyper-V server with this patch. There
+is no requirement to switch.
+
+For server owners who want a Docker-based setup with a full browser management
+console, RedBlink also develops **Dune: Awakening Docker**. It includes:
+
+- A browser-based setup wizard and administration console
+- Live server status, readiness, logs, service controls, and game updates
+- Player lookup, inventory, progression, journey, skill, and activity views
+- Admin actions for items, XP, skill points, water, teleporting, vehicles,
+  broadcasts, and player management
+- Map, Sietch, Deep Desert, autoscaling, and memory-management tools
+- Backups, restores, database tools, building blueprints, and care packages
+- Interactive game settings without manually editing configuration files
+- Community addons and additional server-owner workflows
+- A public server directory with live status and optional managed listings
+
+Learn more:
+
+- [Dune: Awakening Docker on GitHub](https://github.com/Red-Blink/dune-awakening-selfhost-docker)
+- [DuneDocker.app](https://dunedocker.app/)
+- [Screenshots](https://github.com/Red-Blink/dune-awakening-selfhost-docker/blob/main/docs/screenshots.md)
+- [Discord Community](https://discord.gg/duneawakeningdocker)
+
+The Docker project is free, open source, community supported, and maintained
+separately from this Hyper-V compatibility fix.
 
 ## Remove the Patch
 
